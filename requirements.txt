@@ -1,0 +1,43 @@
+fastapi==0.143.3
+starlette==1.8.0
+uvicorn[standard]==0.34.0
+sqlalchemy[asyncio]==2.0.36
+aiosqlite==0.20.0
+alembic==1.14.0
+pydantic==2.14.1
+pydantic-settings==2.7.0
+httpx==0.28.1
+# Direct-fetch transport (website.py `_fetch`, crawl.py `_fetch_page`). NOT a
+# drop-in "another http client": `impersonate="chrome"` makes the TLS/JA3 and
+# HTTP/2 fingerprint match a real Chrome, which is what moved the measured hit
+# rate from 25/37 (httpx) to 27/37 with a median of 858 ms instead of 1499 ms
+# (docs/CRAWL-RESEARCH.md). >=0.13 is the floor for `AsyncSession` with
+# `impersonate`; 0.16.x is what the numbers were measured on.
+curl_cffi>=0.13
+# Compression decoders — REQUIRED, not optional.
+# httpx only advertises encodings it can actually decode. Without these two
+# packages `Accept-Encoding` loses `br` and `zstd`, and the consequence is real
+# and measured:
+#   * without `zstd`, the Marriott WAF answers 403 (with zstd: 200, a 545 KB page);
+#   * the header was once hardcoded to include `br` without this package, so the
+#     server sent brotli, httpx could not decode it, the body became binary
+#     garbage, and a 1.1 MB site turned into a 200-OK-WITH-NO-CONTENT - silently,
+#     with no error raised.
+# See docs/BLOCK-FALLBACK.md sections 2 and 4.
+brotli==1.2.0
+zstandard==0.25.0
+openpyxl==3.1.5
+# LinkedIn guest-page parsing (`app/worker/linkedin/company.py`). Real HTML, not
+# regex soup: the about-us block is `<dt>label</dt><dd>value</dd>` nested in a
+# `data-test-id` wrapper, and the JSON-LD/PostalAddress fallback needs a parser.
+beautifulsoup4==4.12.3
+pyarrow==23.0.1
+python-dateutil==2.9.0.post0
+# H3 index (kolom `h3`). Dasar: export Outscraper memakai H3 RESOLUSI 9
+# (15 char hex). Terverifikasi 175/175 cocok pada file gold operator.
+# Cara benar: h3.int_to_str(h3.str_to_int(h3.latlng_to_cell(lat, lng, 9)))
+h3==4.5.0
+# Chromium ladder (L7-L9) + F4b engine fallback.
+# Library WAJIB untuk rung Chromium; binary di-download terpisah lewat
+#   bash scripts/install_browser.sh        # -> playwright install chromium
+playwright==1.64.0
